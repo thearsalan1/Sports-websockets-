@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebSocket live test rig</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background-color: #121212;
+        color: #ffffff;
+      }
+      #log {
+        background: #000;
+        padding: 10px;
+        height: 300px;
+        overflow-y: scroll;
+        border: 1px solid #333;
+      }
+      .status-on {
+        color: #00ff00;
+      }
+      .status-off {
+        color: #ff0000;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>WebSocket Live Test Rig</h1>
+    <p id="status" class="status-off">connecting...</p>
+    <form id="message-form">
+      <input
+        type="text"
+        id="message-input"
+        placeholder="Type your message here..."
+        required
+      />
+      <button id="submit">Deploy message</button>
+    </form>
+
+    <h3>Log</h3>
+    <pre id="log"></pre>
+  </body>
+
+  <script>
+    const log = document.getElementById("log");
+    const statusEl = document.getElementById("status");
+    const input = document.getElementById("message-input");
+
+    // Making a WebSocket connection to the server (Handshake)
+    const socket = new WebSocket("ws://localhost:8080");
+
+    const appendLog = (label, message) => {
+      const entry = `${new Date().toLocaleTimeString()}${label} ${message}\n`;
+      log.textContent = entry + log.textContent;
+    };
+    socket.addEventListener("open", () => {
+      statusEl.textContent = "connected: ws://localhost:8080";
+      statusEl.className = "status-on";
+      appendLog(`[SYSTEM]`, `Tunnel Established`);
+    });
+    socket.addEventListener("close", () => {
+      statusEl.textContent = "DISCONNECTED: ws://localhost:8080";
+      statusEl.className = "status-off";
+      appendLog(`[SYSTEM]`, `Tunnel Collapsed`);
+    });
+    socket.addEventListener("message", (event) => {
+      appendLog(`[RECEIVED]`, event.data);
+    });
+
+    document.getElementById("message-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if(socket.readyState !== WebSocket.OPEN) {
+        appendLog(`[SYSTEM]`, `Cannot send message: WebSocket is not open`);
+        return;
+      }
+      const message = input.value.trim();
+      socket.send(message);
+      appendLog(`[SENT]`, message);
+      input.value = "";
+    });
+  </script>
+</html>
