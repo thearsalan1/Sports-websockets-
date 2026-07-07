@@ -1,0 +1,49 @@
+# Node.js dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+.vite/
+
+# Logs
+*.log
+logs/
+*.pid
+*.seed
+*.pid.lock
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE/editor settings
+.vscode/
+.idea/
+*.swp
+
+# Coverage/test
+coverage/
+*.lcov
+
+# Misc
+*.tgz
+*.zip
+
+# Drizzle ORM artifacts
+drizzle/migrations/
+drizzle/migrations/*.sql
+
+# React/Vite cache
+*.tsbuildinfo
+.cache/
